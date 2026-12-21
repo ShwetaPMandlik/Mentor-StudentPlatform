@@ -58,6 +58,7 @@ public class SecurityConfig {
         return configuration.getAuthenticationManager();
     }
 
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http)
             throws Exception {
@@ -66,13 +67,22 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
 
                 .cors(cors -> cors.configurationSource(request -> {
+
                     CorsConfiguration config = new CorsConfiguration();
 
                     config.setAllowedOrigins(
-                            List.of("http://localhost:3000"));
+                            List.of("http://localhost:3000")
+                    );
 
                     config.setAllowedMethods(
-                            List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                            List.of(
+                                    "GET",
+                                    "POST",
+                                    "PUT",
+                                    "DELETE",
+                                    "OPTIONS"
+                            )
+                    );
 
                     config.setAllowedHeaders(List.of("*"));
 
@@ -81,22 +91,22 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                .requestMatchers(
-                        "/api/auth/**",
-                        "/ws/**"
-                ).permitAll()
+                        .requestMatchers("/api/auth/**").permitAll()
 
-                .requestMatchers("/api/mentor/**")
-                .hasRole("MENTOR")
+                        // Allow SockJS handshake and transport requests
+                        .requestMatchers("/ws", "/ws/**").permitAll()
 
-                .requestMatchers("/api/student/**")
-                .hasRole("STUDENT")
+                        .requestMatchers("/api/mentor/**")
+                        .hasRole("MENTOR")
 
-                .requestMatchers("/api/sessions/**")
-                .authenticated()
+                        .requestMatchers("/api/student/**")
+                        .hasRole("STUDENT")
 
-                .anyRequest().authenticated()
-        )
+                        .requestMatchers("/api/sessions/**")
+                        .authenticated()
+
+                        .anyRequest().authenticated()
+                )
 
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)

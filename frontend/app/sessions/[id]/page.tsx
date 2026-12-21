@@ -1,15 +1,17 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
 import { useAuth } from "@/context/AuthContext";
 import { getSessionById } from "@/services/sessionService";
 
 import { SessionResponse } from "@/types/session";
+import ChatBox from "@/components/chat/ChatBox";
 
-export default function PrivateSessionPage() {
+
+function PrivateSessionContent() {
 
     const params = useParams();
     const router = useRouter();
@@ -141,6 +143,14 @@ export default function PrivateSessionPage() {
                         Private Meeting Room
                     </h2>
 
+
+                        <ChatBox
+                            roomId={String(session.roomId)}
+                            senderId={String(user.userId)}
+                            senderName={user.name}
+                        />
+
+
                     <p className="mt-3 text-gray-400">
                         Your session is authenticated and your participant
                         access has been verified.
@@ -158,7 +168,7 @@ export default function PrivateSessionPage() {
                         <div className="rounded-lg bg-gray-800 p-6 text-center">
                             <h3 className="font-semibold">Live Chat</h3>
                             <p className="mt-2 text-sm text-gray-400">
-                                WebSocket integration pending
+                                Real-time mentor and student messaging
                             </p>
                         </div>
 
@@ -185,5 +195,20 @@ export default function PrivateSessionPage() {
             </div>
 
         </main>
+    );
+}
+// @ts-ignore
+export default function PrivateSessionPage() {
+
+    return (
+        <Suspense
+            fallback={
+                <div className="min-h-screen bg-gray-950 p-8 text-white">
+                    Loading private session...
+                </div>
+            }
+        >
+            <PrivateSessionContent />
+        </Suspense>
     );
 }
